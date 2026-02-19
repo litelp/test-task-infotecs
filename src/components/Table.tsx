@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
 import '../styles/Table.css';
-import { getUsers, type User } from '../api/getUsers';
+import {
+  getUsers,
+  type SortField,
+  type SortOrder,
+  type User,
+} from '../api/getUsers';
 
 export function Table() {
   const [users, setUsers] = useState<User[]>([]);
   const [error, setError] = useState('');
 
+  const [sortBy, setSortBy] = useState<SortField | null>(null);
+  const [order, setOrder] = useState<SortOrder>('asc');
+
   useEffect(() => {
     async function load() {
       try {
-        const data = await getUsers();
+        const data =
+          sortBy === null ? await getUsers() : await getUsers(sortBy, order);
         setUsers(data.users);
       } catch (error) {
         const message =
@@ -18,19 +27,72 @@ export function Table() {
       }
     }
     load();
-  }, []);
+  }, [sortBy, order]);
+
+  function toggleSort(field: SortField) {
+    if (sortBy === null) {
+      setSortBy(field);
+      setOrder('asc');
+      return;
+    }
+    if (sortBy !== field) {
+      setSortBy(field);
+      setOrder('asc');
+      return;
+    }
+    if (order === 'asc') {
+      setOrder('desc');
+      return;
+    }
+    setSortBy(null);
+  }
+
+  function sortIcon(field: SortField): string {
+    if (sortBy !== field) return '↕';
+    return order === 'asc' ? '↑' : '↓';
+  }
 
   return (
     <table className="table">
       <caption>Users</caption>
       <thead>
         <tr className="table-row">
-          <th className="cell-heading">First name</th>
-          <th className="cell-heading">Last name</th>
-          <th className="cell-heading">Maiden name</th>
-          <th className="cell-heading">Age</th>
-          <th className="cell-heading">Gender</th>
-          <th className="cell-heading">Phone</th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('firstName')}
+          >
+            First name {sortIcon('firstName')}
+          </th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('lastName')}
+          >
+            Last name {sortIcon('lastName')}
+          </th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('maidenName')}
+          >
+            Maiden name {sortIcon('maidenName')}
+          </th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('age')}
+          >
+            Age {sortIcon('age')}
+          </th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('gender')}
+          >
+            Gender {sortIcon('gender')}
+          </th>
+          <th
+            className="cell-heading sort-btn"
+            onClick={() => toggleSort('phone')}
+          >
+            Phone {sortIcon('phone')}
+          </th>
           <th className="cell-heading">Email</th>
           <th className="cell-heading">Country</th>
           <th className="cell-heading">City</th>

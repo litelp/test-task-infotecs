@@ -24,8 +24,25 @@ type UsersResponse = {
   limit: number;
 };
 
-export async function getUsers(): Promise<UsersResponse> {
-  const response = await fetch(`${baseURL}/users`);
+export type SortField =
+  | 'firstName'
+  | 'lastName'
+  | 'maidenName'
+  | 'age'
+  | 'gender'
+  | 'phone';
+export type SortOrder = 'asc' | 'desc';
+
+export async function getUsers(
+  sortBy?: SortField,
+  order?: SortOrder
+): Promise<UsersResponse> {
+  const url = new URL(`${baseURL}/users`);
+  if (sortBy && order) {
+    url.searchParams.set('sortBy', sortBy);
+    url.searchParams.set('order', order);
+  }
+  const response = await fetch(url.toString());
   if (!response.ok) {
     throw new Error(
       `Request failed: ${response.status} ${response.statusText}`
