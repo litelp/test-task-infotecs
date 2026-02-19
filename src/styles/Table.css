@@ -30,3 +30,17 @@
 .sort-btn:active {
   background: radial-gradient(circle, #f9f9f93d, #7e7e7e4a);
 }
+
+.pagination {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.pagination button {
+  margin: 0 10px;
+  transition: box-shadow 0.25s;
+}
+
+.pagination button:hover {
+  box-shadow: 1px 1px 5px 0 #9e9e9eb0;
+}

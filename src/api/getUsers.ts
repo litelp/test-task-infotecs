@@ -34,10 +34,14 @@ export type SortField =
 export type SortOrder = 'asc' | 'desc';
 
 export async function getUsers(
+  limit: number,
+  skip: number,
   sortBy?: SortField,
   order?: SortOrder
 ): Promise<UsersResponse> {
   const url = new URL(`${baseURL}/users`);
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('skip', String(skip));
   if (sortBy && order) {
     url.searchParams.set('sortBy', sortBy);
     url.searchParams.set('order', order);
