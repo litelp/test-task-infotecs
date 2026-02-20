@@ -22,3 +22,8 @@
 .cell {
   background: radial-gradient(circle, #9e9e9e3d, #ffffff);
 }
+
+.table-row-clickable:hover {
+  box-shadow: inset 0px 0px 9px 0px #000000;
+  cursor: pointer;
+}

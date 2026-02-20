@@ -1,17 +1,17 @@
 .modal-bg {
-  position: absolute;
-  top: 0;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: #80808099;
+  z-index: 100;
 }
 
 .modal-window {
   width: 80%;
   height: 80%;
+  overflow: auto;
   padding: 10px;
   background-color: #dcdbdb;
   border-radius: 10px;

@@ -11,6 +11,7 @@ import { TableCaption } from './TableCaption';
 import { TableHeader } from './TableHeader';
 import { Pagination } from './Pagination';
 import { FiltersForm, type Filters } from './FiltersForm';
+import { UserDetails } from './UserDetails';
 
 export function Table() {
   const [users, setUsers] = useState<User[]>([]);
@@ -18,6 +19,9 @@ export function Table() {
 
   const [sortBy, setSortBy] = useState<SortField | null>(null);
   const [order, setOrder] = useState<SortOrder>('asc');
+
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [isUserOpen, setIsUserOpen] = useState(false);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -44,6 +48,16 @@ export function Table() {
   function openFilters() {
     setFiltersDraft(filtersApplied);
     setIsFiltersOpen(true);
+  }
+
+  function openUser(user: User) {
+    setSelectedUser(user);
+    setIsUserOpen(true);
+  }
+
+  function closeUser() {
+    setIsUserOpen(false);
+    setSelectedUser(null);
   }
 
   useEffect(() => {
@@ -128,7 +142,11 @@ export function Table() {
             </tr>
           ) : (
             filteredUsers.map((user) => (
-              <tr key={user.id}>
+              <tr
+                key={user.id}
+                onClick={() => openUser(user)}
+                className="table-row-clickable"
+              >
                 <td className="cell">{user.firstName}</td>
                 <td className="cell">{user.lastName}</td>
                 <td className="cell">{user.maidenName}</td>
@@ -171,6 +189,11 @@ export function Table() {
               setIsFiltersOpen(false);
             }}
           />
+        </Modal>
+      )}
+      {isUserOpen && selectedUser && (
+        <Modal onClose={closeUser}>
+          <UserDetails user={selectedUser} />
         </Modal>
       )}
       <Pagination
