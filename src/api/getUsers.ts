@@ -36,6 +36,13 @@ export type SortField =
   | 'phone';
 export type SortOrder = 'asc' | 'desc';
 
+function httpErrorMessage(status: number): string {
+  if (status === 429) return `Too many requests (${status}). Please try later.`;
+  if (status >= 400 && status <= 499) return `Client error (${status})`;
+  if (status >= 500 && status <= 599) return `Server error (${status})`;
+  return `HTTP error (${status})`;
+}
+
 export async function getUsers(
   limit: number,
   skip: number,
@@ -49,11 +56,17 @@ export async function getUsers(
     url.searchParams.set('sortBy', sortBy);
     url.searchParams.set('order', order);
   }
-  const response = await fetch(url.toString());
+
+  let response: Response;
+
+  try {
+    response = await fetch(url.toString());
+  } catch {
+    throw new Error('Network error');
+  }
+
   if (!response.ok) {
-    throw new Error(
-      `Request failed: ${response.status} ${response.statusText}`
-    );
+    throw new Error(httpErrorMessage(response.status));
   }
   const data = await response.json();
   return data;
