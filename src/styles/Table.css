@@ -9,6 +9,11 @@
   border-spacing: 0;
 }
 
+.table > caption {
+  text-align: left;
+  padding: 0 0 10px 10px;
+}
+
 .cell-heading,
 .cell {
   border: 1px solid #8080800f;
@@ -16,31 +21,4 @@
 
 .cell {
   background: radial-gradient(circle, #9e9e9e3d, #ffffff);
-}
-
-.cell-heading {
-  border-bottom: 1px solid #9e9e9eb0;
-  background: radial-gradient(circle, #f9f9f93d, #9e9e9e4a);
-}
-
-.sort-btn:hover {
-  cursor: pointer;
-}
-
-.sort-btn:active {
-  background: radial-gradient(circle, #f9f9f93d, #7e7e7e4a);
-}
-
-.pagination {
-  margin-top: 10px;
-  font-size: 15px;
-}
-
-.pagination button {
-  margin: 0 10px;
-  transition: box-shadow 0.25s;
-}
-
-.pagination button:hover {
-  box-shadow: 1px 1px 5px 0 #9e9e9eb0;
 }

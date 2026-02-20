@@ -6,6 +6,10 @@ import {
   type SortOrder,
   type User,
 } from '../api/getUsers';
+import { FiltersModal } from './FiltersModal';
+import { TableCaption } from './TableCaption';
+import { TableHeader } from './TableHeader';
+import { Pagination } from './Pagination';
 
 export function Table() {
   const [users, setUsers] = useState<User[]>([]);
@@ -17,6 +21,8 @@ export function Table() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [total, setTotal] = useState(0);
+
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const pagesCount = Math.max(1, Math.ceil(total / limit));
   const skip = (page - 1) * limit;
@@ -58,11 +64,6 @@ export function Table() {
     setSortBy(null);
   }
 
-  function sortIcon(field: SortField): string {
-    if (sortBy !== field) return '↕';
-    return order === 'asc' ? '↑' : '↓';
-  }
-
   function prevPage() {
     setPage((page) => Math.max(1, page - 1));
   }
@@ -74,50 +75,8 @@ export function Table() {
   return (
     <>
       <table className="table">
-        <caption>Users</caption>
-        <thead>
-          <tr className="table-row">
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('firstName')}
-            >
-              First name {sortIcon('firstName')}
-            </th>
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('lastName')}
-            >
-              Last name {sortIcon('lastName')}
-            </th>
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('maidenName')}
-            >
-              Maiden name {sortIcon('maidenName')}
-            </th>
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('age')}
-            >
-              Age {sortIcon('age')}
-            </th>
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('gender')}
-            >
-              Gender {sortIcon('gender')}
-            </th>
-            <th
-              className="cell-heading sort-btn"
-              onClick={() => toggleSort('phone')}
-            >
-              Phone {sortIcon('phone')}
-            </th>
-            <th className="cell-heading">Email</th>
-            <th className="cell-heading">Country</th>
-            <th className="cell-heading">City</th>
-          </tr>
-        </thead>
+        <TableCaption onOpenFilters={() => setIsFiltersOpen(true)} />
+        <TableHeader sortBy={sortBy} order={order} onToggleSort={toggleSort} />
 
         <tbody>
           {error ? (
@@ -140,27 +99,23 @@ export function Table() {
             ))
           )}
         </tbody>
+        {isFiltersOpen && (
+          <FiltersModal onClose={() => setIsFiltersOpen(false)}>
+            <div>filters</div>
+          </FiltersModal>
+        )}
       </table>
-      <div className="pagination">
-        <button onClick={prevPage} disabled={page === 1}>
-          ⬅
-        </button>
-        <span>{page}/</span>
-        <select
-          value={limit}
-          onChange={(e) => {
-            setPage(1);
-            setLimit(Number(e.target.value));
-          }}
-        >
-          <option value="10">10</option>
-          <option value="20">20</option>
-          <option value="30">30</option>
-        </select>
-        <button onClick={nextPage} disabled={page === pagesCount}>
-          ⮕
-        </button>
-      </div>
+      <Pagination
+        page={page}
+        pagesCount={pagesCount}
+        limit={limit}
+        onPrev={prevPage}
+        onNext={nextPage}
+        onLimit={(newLimit) => {
+          setPage(1);
+          setLimit(newLimit);
+        }}
+      />
     </>
   );
 }

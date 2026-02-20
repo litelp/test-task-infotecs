@@ -1,0 +1,12 @@
+.cell-heading {
+  border-bottom: 1px solid #9e9e9eb0;
+  background: radial-gradient(circle, #f9f9f93d, #9e9e9e4a);
+}
+
+.sort-btn:hover {
+  cursor: pointer;
+}
+
+.sort-btn:active {
+  background: radial-gradient(circle, #f9f9f93d, #7e7e7e4a);
+}

@@ -1,0 +1,10 @@
+.table-filters-btn:hover {
+  transition: box-shadow 0.25s;
+  box-shadow: 1px 1px 5px 0 #9e9e9eb0;
+}
+
+.filters-icon {
+  width: 15px;
+  height: 15px;
+  margin-left: 5px;
+}
