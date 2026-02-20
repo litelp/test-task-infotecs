@@ -6,10 +6,11 @@ import {
   type SortOrder,
   type User,
 } from '../api/getUsers';
-import { FiltersModal } from './FiltersModal';
+import { Modal } from './Modal';
 import { TableCaption } from './TableCaption';
 import { TableHeader } from './TableHeader';
 import { Pagination } from './Pagination';
+import { FiltersForm, type Filters } from './FiltersForm';
 
 export function Table() {
   const [users, setUsers] = useState<User[]>([]);
@@ -27,9 +28,28 @@ export function Table() {
   const pagesCount = Math.max(1, Math.ceil(total / limit));
   const skip = (page - 1) * limit;
 
+  const emptyFilters: Filters = {
+    firstName: '',
+    lastName: '',
+    maidenName: '',
+    ageFrom: null,
+    ageTo: null,
+    gender: '',
+    phone: '',
+  };
+
+  const [filtersApplied, setFiltersApplied] = useState<Filters>(emptyFilters);
+  const [filtersDraft, setFiltersDraft] = useState<Filters>(emptyFilters);
+
+  function openFilters() {
+    setFiltersDraft(filtersApplied);
+    setIsFiltersOpen(true);
+  }
+
   useEffect(() => {
     async function load() {
       try {
+        setError('');
         const data =
           sortBy === null
             ? await getUsers(limit, skip)
@@ -72,10 +92,33 @@ export function Table() {
     setPage((page) => Math.min(pagesCount, page + 1));
   }
 
+  const filteredUsers = users.filter((user) => {
+    const fn = filtersApplied.firstName.trim().toLowerCase();
+    const ln = filtersApplied.lastName.trim().toLowerCase();
+    const mn = filtersApplied.maidenName.trim().toLowerCase();
+    const ph = filtersApplied.phone.trim().toLowerCase();
+
+    if (fn && !user.firstName.toLowerCase().includes(fn)) return false;
+    if (ln && !user.lastName.toLowerCase().includes(ln)) return false;
+    if (mn && !user.maidenName.toLowerCase().includes(mn)) return false;
+
+    if (filtersApplied.gender && user.gender !== filtersApplied.gender)
+      return false;
+
+    if (ph && !user.phone.toLowerCase().includes(ph)) return false;
+
+    if (filtersApplied.ageFrom !== null && user.age < filtersApplied.ageFrom)
+      return false;
+    if (filtersApplied.ageTo !== null && user.age > filtersApplied.ageTo)
+      return false;
+
+    return true;
+  });
+
   return (
     <>
       <table className="table">
-        <TableCaption onOpenFilters={() => setIsFiltersOpen(true)} />
+        <TableCaption onOpenFilters={openFilters} />
         <TableHeader sortBy={sortBy} order={order} onToggleSort={toggleSort} />
 
         <tbody>
@@ -84,7 +127,7 @@ export function Table() {
               <td>Download error</td>
             </tr>
           ) : (
-            users.map((user) => (
+            filteredUsers.map((user) => (
               <tr key={user.id}>
                 <td className="cell">{user.firstName}</td>
                 <td className="cell">{user.lastName}</td>
@@ -99,12 +142,37 @@ export function Table() {
             ))
           )}
         </tbody>
-        {isFiltersOpen && (
-          <FiltersModal onClose={() => setIsFiltersOpen(false)}>
-            <div>filters</div>
-          </FiltersModal>
-        )}
       </table>
+      {isFiltersOpen && (
+        <Modal onClose={() => setIsFiltersOpen(false)}>
+          <FiltersForm
+            value={filtersDraft}
+            onChange={setFiltersDraft}
+            onCancel={() => setIsFiltersOpen(false)}
+            onReset={() => {
+              setFiltersDraft(emptyFilters);
+              setFiltersApplied(emptyFilters);
+              setPage(1);
+              setIsFiltersOpen(false);
+            }}
+            onApply={() => {
+              const normalized = { ...filtersDraft };
+              if (
+                normalized.ageFrom !== null &&
+                normalized.ageTo !== null &&
+                normalized.ageFrom > normalized.ageTo
+              ) {
+                const temp = normalized.ageFrom;
+                normalized.ageFrom = normalized.ageTo;
+                normalized.ageTo = temp;
+              }
+              setFiltersApplied(normalized);
+              setPage(1);
+              setIsFiltersOpen(false);
+            }}
+          />
+        </Modal>
+      )}
       <Pagination
         page={page}
         pagesCount={pagesCount}

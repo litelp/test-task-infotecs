@@ -1,0 +1,40 @@
+.filters-form {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.filters-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.filters-field {
+  margin-bottom: 10px;
+}
+
+.filters-label {
+  margin-right: 10px;
+}
+
+.filters-age {
+  margin-top: 10px;
+}
+
+.filters-age > button {
+  margin-top: 10px;
+}
+
+.filters-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters-actions-right > button {
+  margin-left: 10px;
+}
+
+.filters-actions button:hover {
+  box-shadow: inset 0px 0px 9px 0px #9e9e9eb0;
+}
